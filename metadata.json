@@ -6,5 +6,6 @@
     "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.vscodium-tray",
+  "gettext-domain": "vscodium-tray",
   "url": "https://github.com/Shikakiben/gnome-shell-extension-vscodium-tray"
 }

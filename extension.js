@@ -46,7 +46,7 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -598,7 +598,7 @@ export default class VscodiumTrayExtension extends Extension {
             (a.get_title() ?? '').localeCompare(b.get_title() ?? ''));
 
         if (wins.length === 0) {
-            const empty = new PopupMenu.PopupMenuItem('Aucune fenêtre VSCodium');
+            const empty = new PopupMenu.PopupMenuItem(_('No VSCodium window'));
             empty.setSensitive(false);
             menu.addMenuItem(empty);
             return;
@@ -610,7 +610,7 @@ export default class VscodiumTrayExtension extends Extension {
         for (const win of wins) {
             let title = win.get_title() || 'VSCodium';
             if (win.minimized || this._trayHidden.has(win))
-                title = `${title} — dans le tray`;
+                title = `${title} ${_('— in tray')}`;
             title = shorten(title, MAX_TITLE_LENGTH);
 
             const item = new PopupMenu.PopupImageMenuItem(title, icon);
@@ -626,7 +626,7 @@ export default class VscodiumTrayExtension extends Extension {
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const newWindow = new PopupMenu.PopupImageMenuItem(
-            'Nouvelle fenêtre', 'window-new-symbolic');
+            _('New window'), 'window-new-symbolic');
         newWindow.connect('activate', () => {
             menu.close();
             this._launchNewWindow();
@@ -636,7 +636,7 @@ export default class VscodiumTrayExtension extends Extension {
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const prefs = new PopupMenu.PopupImageMenuItem(
-            'Paramètres…', 'emblem-system-symbolic');
+            _('Settings…'), 'emblem-system-symbolic');
         prefs.connect('activate', () => {
             menu.close();
             this.openPreferences();
@@ -649,7 +649,7 @@ export default class VscodiumTrayExtension extends Extension {
         if (this._settings?.get_boolean('show-tray-button') ?? true) {
             const inTray = this._allInTray(wins);
             const trayItem = new PopupMenu.PopupImageMenuItem(
-                inTray ? 'Restaurer depuis le tray' : 'Réduire dans le tray',
+                inTray ? _('Restore from tray') : _('Minimize to tray'),
                 inTray ? 'window-restore-symbolic' : 'window-minimize-symbolic');
             trayItem.connect('activate', () => {
                 menu.close();
@@ -663,7 +663,7 @@ export default class VscodiumTrayExtension extends Extension {
 
         /* Entrée fixe « Fermer VSCodium » : ferme toujours VSCodium. */
         const quit = new PopupMenu.PopupImageMenuItem(
-            'Fermer VSCodium', 'application-exit-symbolic');
+            _('Close VSCodium'), 'application-exit-symbolic');
         quit.connect('activate', () => {
             menu.close();
             this._applyAction('close');
@@ -798,7 +798,7 @@ export default class VscodiumTrayExtension extends Extension {
 
     _fillTabsSubmenu(submenu, entry) {
         for (const tab of entry.state.tabs ?? []) {
-            let label = `${tab.dirty ? '● ' : ''}${tab.label || 'Onglet'}`;
+            let label = `${tab.dirty ? '● ' : ''}${tab.label || _('Tab')}`;
             label = shorten(label, MAX_TITLE_LENGTH);
             const item = new PopupMenu.PopupImageMenuItem(label, 'text-x-generic-symbolic');
             if (tab.active)
@@ -830,7 +830,7 @@ export default class VscodiumTrayExtension extends Extension {
         if (!entries.length)
             return;
 
-        const root = new PopupMenu.PopupSubMenuMenuItem('Onglets VSCodium', true);
+        const root = new PopupMenu.PopupSubMenuMenuItem(_('VSCodium Tabs'), true);
         if (root.icon)
             root.icon.icon_name = 'text-x-generic-symbolic';
 
@@ -845,7 +845,7 @@ export default class VscodiumTrayExtension extends Extension {
                     ? (entry.win.get_title() || 'VSCodium')
                     : (entry.state.workspace || 'VSCodium');
                 const headerText = shorten(
-                    `${winIndex >= 0 ? `Fenêtre ${winIndex + 1} — ` : ''}${winTitle}`,
+                    `${winIndex >= 0 ? _('Window %d — ').format(winIndex + 1) : ''}${winTitle}`,
                     MAX_TITLE_LENGTH);
                 if (idx > 0)
                     root.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

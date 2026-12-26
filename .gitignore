@@ -1,4 +1,5 @@
-# compiled artefacts (generated from schemas/)
+# compiled artefacts (generated from schemas/ and po/)
 schemas/gschemas.compiled
+locale/
 *.shell-extension.zip
 *.vsix

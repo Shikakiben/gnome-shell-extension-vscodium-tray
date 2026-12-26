@@ -68,7 +68,7 @@ git clone https://github.com/Shikakiben/gnome-shell-extension-vscodium-tray.git 
 cd /tmp/vscodium-tray
 gnome-extensions pack --force \
   --schema=schemas/org.gnome.shell.extensions.vscodium-tray.gschema.xml \
-  --extra-source=icons -o /tmp .
+  --extra-source=icons --podir=po --gettext-domain=vscodium-tray -o /tmp .
 gnome-extensions install --force /tmp/vscodium-tray@shikakiben.github.io.shell-extension.zip
 # log out and back in, then:
 gnome-extensions enable vscodium-tray@shikakiben.github.io
@@ -104,6 +104,12 @@ extension reads them and, on click, writes a `cmd-<pid>-*.json` request in
 the same directory to focus the chosen tab (`showTextDocument`,
 `vscode.openWith`, fallback `workbench.action.openEditorAtIndex` for webview
 tabs such as OpenChamber sessions). No network, no daemon.
+
+### Translations
+
+The interface is written in English and translated to French according to the
+system language (`po/fr.po` → `locale/fr/LC_MESSAGES/vscodium-tray.mo`, built
+by the release workflow; `metadata.json` declares `gettext-domain`).
 
 ### Known limitations
 
@@ -204,7 +210,7 @@ git clone https://github.com/Shikakiben/gnome-shell-extension-vscodium-tray.git 
 cd /tmp/vscodium-tray
 gnome-extensions pack --force \
   --schema=schemas/org.gnome.shell.extensions.vscodium-tray.gschema.xml \
-  --extra-source=icons -o /tmp .
+  --extra-source=icons --podir=po --gettext-domain=vscodium-tray -o /tmp .
 gnome-extensions install --force /tmp/vscodium-tray@shikakiben.github.io.shell-extension.zip
 # se reconnecter, puis :
 gnome-extensions enable vscodium-tray@shikakiben.github.io
@@ -241,6 +247,12 @@ les lit et, au clic, écrit une demande `cmd-<pid>-*.json` dans le même
 dossier pour focus l'onglet choisi (`showTextDocument`, `vscode.openWith`,
 repli `workbench.action.openEditorAtIndex` pour les onglets webview comme les
 sessions OpenChamber). Aucun réseau, aucun démon.
+
+### Traductions
+
+L'interface est écrite en anglais et traduite en français selon la langue du
+système (`po/fr.po` → `locale/fr/LC_MESSAGES/vscodium-tray.mo`, compilé par le
+workflow de release ; `metadata.json` déclare `gettext-domain`).
 
 ### Limites connues
 

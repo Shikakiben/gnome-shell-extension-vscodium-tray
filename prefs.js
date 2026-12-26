@@ -21,13 +21,8 @@ import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
-import { ExtensionPreferences } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-
-const ACTIONS = [
-    { id: 'minimize', label: 'Minimiser (normal)' },
-    { id: 'tray', label: 'Réduire dans le tray' },
-    { id: 'close', label: 'Fermer la fenêtre' },
-];
+import { ExtensionPreferences, gettext as _ }
+    from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 function rgbaToHex(rgba) {
     const c = v => Math.max(0, Math.min(255, Math.round(v * 255)))
@@ -40,20 +35,20 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         const settings = this.getSettings();
 
         const page = new Adw.PreferencesPage({
-            title: 'Général',
+            title: _('General'),
             icon_name: 'preferences-desktop-display-symbolic',
         });
         window.add(page);
 
         const group = new Adw.PreferencesGroup({
-            title: 'Icône dans la barre du haut',
-            description: 'Taille et couleur de l’icône VSCodium. Les changements s’appliquent immédiatement.',
+            title: _('Top bar icon'),
+            description: _('VSCodium icon size and color. Changes apply immediately.'),
         });
         page.add(group);
 
         const sizeRow = new Adw.SpinRow({
-            title: 'Taille de l’icône',
-            subtitle: 'Hauteur en pixels (16 = taille par défaut de la barre)',
+            title: _('Icon size'),
+            subtitle: _('Height in pixels (16 = default bar size)'),
             adjustment: new Gtk.Adjustment({
                 lower: 8,
                 upper: 40,
@@ -69,8 +64,8 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         group.add(sizeRow);
 
         const colorSwitch = new Adw.SwitchRow({
-            title: 'Couleur personnalisée',
-            subtitle: 'Utiliser une couleur fixe au lieu de la couleur du thème',
+            title: _('Custom color'),
+            subtitle: _('Use a fixed color instead of the theme color'),
         });
         settings.bind('icon-color-enabled', colorSwitch, 'active',
             Gio.SettingsBindFlags.DEFAULT);
@@ -89,8 +84,8 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         });
 
         const colorRow = new Adw.ActionRow({
-            title: 'Couleur de l’icône',
-            subtitle: 'Utilisée quand « Couleur personnalisée » est activée',
+            title: _('Icon color'),
+            subtitle: _('Used when "Custom color" is enabled'),
         });
         colorRow.add_suffix(colorButton);
         colorRow.set_activatable_widget(colorButton);
@@ -100,61 +95,62 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
             Gio.SettingsBindFlags.GET);
 
         const menuGroup = new Adw.PreferencesGroup({
-            title: 'Menu du tray',
-            description: 'Le bouton « Fermer VSCodium » du menu ferme toujours VSCodium. ' +
-                '« Réduire dans le tray » réduit toujours dans le tray ; tu peux seulement choisir de l’afficher ou non. ' +
-                'Quand toutes les fenêtres sont dans le tray, cette entrée devient « Restaurer depuis le tray ».',
+            title: _('Tray menu'),
+            description: _('The "Close VSCodium" entry always closes VSCodium. "Minimize to tray" always minimizes to the tray; you can only choose whether to show it. When all windows are in the tray, this entry becomes "Restore from tray".'),
         });
         page.add(menuGroup);
 
         const traySwitch = new Adw.SwitchRow({
-            title: 'Afficher « Réduire dans le tray »',
-            subtitle: 'Affiche l’entrée dans le menu du tray (elle devient « Restaurer depuis le tray » quand VSCodium y est réduit)',
+            title: _('Show "Minimize to tray"'),
+            subtitle: _('Show the entry in the tray menu (it becomes "Restore from tray" when VSCodium is minimized to the tray)'),
         });
         settings.bind('show-tray-button', traySwitch, 'active',
             Gio.SettingsBindFlags.DEFAULT);
         menuGroup.add(traySwitch);
 
         const windowGroup = new Adw.PreferencesGroup({
-            title: 'Bouton minimiser de la fenêtre VSCodium',
-            description: 'Comportement quand une fenêtre VSCodium est minimisée (bouton de sa barre de titre ou raccourci). ' +
-                'Le bouton Fermer (croix) de la fenêtre VSCodium ne peut pas être réassigné sous Wayland : ' +
-                'c’est l’application elle-même qui ferme sa fenêtre.',
+            title: _('VSCodium window minimize button'),
+            description: _('Behavior when a VSCodium window is minimized (title bar button or shortcut). The Close (X) button of the VSCodium window cannot be reassigned on Wayland: the application itself closes its window.'),
         });
         page.add(windowGroup);
 
+        const actions = [
+            { id: 'minimize', label: _('Minimize (normal)') },
+            { id: 'tray', label: _('Minimize to tray') },
+            { id: 'close', label: _('Close window') },
+        ];
         const model = new Gtk.StringList();
-        for (const a of ACTIONS)
+        for (const a of actions)
             model.append(a.label);
         const minimizeRow = new Adw.ComboRow({
-            title: 'Quand une fenêtre VSCodium est minimisée',
+            title: _('When a VSCodium window is minimized'),
             model,
         });
-        minimizeRow.set_selected(Math.max(0, ACTIONS.findIndex(
+        minimizeRow.set_selected(Math.max(0, actions.findIndex(
             a => a.id === settings.get_string('window-minimize-action'))));
         minimizeRow.connect('notify::selected', () => {
-            const choice = ACTIONS[minimizeRow.get_selected()];
+            const choice = actions[minimizeRow.get_selected()];
             if (choice)
                 settings.set_string('window-minimize-action', choice.id);
         });
         windowGroup.add(minimizeRow);
 
         const clickGroup = new Adw.PreferencesGroup({
-            title: 'Clic sur l’icône',
-            description: 'Le clic droit ouvre toujours le menu. Choisis ce que fait le clic gauche sur l’icône du tray.',
+            title: _('Icon click'),
+            description: _('Right click always opens the menu. Choose what left click on the tray icon does.'),
         });
         page.add(clickGroup);
 
         const clickChoices = [
-            { id: 'single', label: 'Simple clic : réduire / restaurer dans le tray' },
-            { id: 'double', label: 'Double-clic : réduire / restaurer (simple clic : menu)' },
-            { id: 'none', label: 'Aucun (simple clic : menu)' },
+            { id: 'single', label: _('Single click: minimize / restore in tray') },
+            { id: 'double', label: _('Double click: minimize / restore (single click: menu)') },
+            { id: 'none', label: _('None (single click: menu)') },
         ];
         const clickModel = new Gtk.StringList();
         for (const c of clickChoices)
             clickModel.append(c.label);
         const clickRow = new Adw.ComboRow({
-            title: 'Clic gauche sur l’icône',
+            title: _('Left click on icon'),
             model: clickModel,
         });
         clickRow.set_selected(Math.max(0, clickChoices.findIndex(
@@ -167,10 +163,8 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         clickGroup.add(clickRow);
 
         const tabsGroup = new Adw.PreferencesGroup({
-            title: 'Onglets éditeur',
-            description: 'Le sous-menu « Onglets VSCodium » du menu du tray liste les onglets éditeur ouverts ' +
-                '(fichiers, sessions OpenChamber…) et permet de choisir celui à ouvrir. ' +
-                'Il nécessite l’extension compagnon « VSCodium Tray Bridge » installée et active dans VSCodium.',
+            title: _('Editor tabs'),
+            description: _('The "VSCodium Tabs" submenu of the tray menu lists open editor tabs (files, OpenChamber sessions…) and lets you choose which one to open. It requires the companion "VSCodium Tray Bridge" extension installed and enabled in VSCodium.'),
         });
         page.add(tabsGroup);
     }

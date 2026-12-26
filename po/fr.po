@@ -1,0 +1,120 @@
+# French translations for vscodium-tray@shikakiben.github.io.
+msgid ""
+msgstr ""
+"Project-Id-Version: vscodium-tray@shikakiben.github.io\n"
+"PO-Revision-Date: 2026-12-26 11:00+0100\n"
+"Last-Translator: Shikakiben <Shikakiben@users.noreply.github.com>\n"
+"Language-Team: French\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "No VSCodium window"
+msgstr "Aucune fenêtre VSCodium"
+
+msgid "— in tray"
+msgstr "— dans le tray"
+
+msgid "New window"
+msgstr "Nouvelle fenêtre"
+
+msgid "Settings…"
+msgstr "Paramètres…"
+
+msgid "Restore from tray"
+msgstr "Restaurer depuis le tray"
+
+msgid "Minimize to tray"
+msgstr "Réduire dans le tray"
+
+msgid "Close VSCodium"
+msgstr "Fermer VSCodium"
+
+msgid "Tab"
+msgstr "Onglet"
+
+msgid "VSCodium Tabs"
+msgstr "Onglets VSCodium"
+
+msgid "Window %d — "
+msgstr "Fenêtre %d — "
+
+msgid "General"
+msgstr "Général"
+
+msgid "Top bar icon"
+msgstr "Icône dans la barre du haut"
+
+msgid "VSCodium icon size and color. Changes apply immediately."
+msgstr "Taille et couleur de l’icône VSCodium. Les changements s’appliquent immédiatement."
+
+msgid "Icon size"
+msgstr "Taille de l’icône"
+
+msgid "Height in pixels (16 = default bar size)"
+msgstr "Hauteur en pixels (16 = taille par défaut de la barre)"
+
+msgid "Custom color"
+msgstr "Couleur personnalisée"
+
+msgid "Use a fixed color instead of the theme color"
+msgstr "Utiliser une couleur fixe au lieu de la couleur du thème"
+
+msgid "Icon color"
+msgstr "Couleur de l’icône"
+
+msgid "Used when \"Custom color\" is enabled"
+msgstr "Utilisée quand « Couleur personnalisée » est activée"
+
+msgid "Tray menu"
+msgstr "Menu du tray"
+
+msgid "The \"Close VSCodium\" entry always closes VSCodium. \"Minimize to tray\" always minimizes to the tray; you can only choose whether to show it. When all windows are in the tray, this entry becomes \"Restore from tray\"."
+msgstr "Le bouton « Fermer VSCodium » du menu ferme toujours VSCodium. « Réduire dans le tray » réduit toujours dans le tray ; tu peux seulement choisir de l’afficher ou non. Quand toutes les fenêtres sont dans le tray, cette entrée devient « Restaurer depuis le tray »."
+
+msgid "Show \"Minimize to tray\""
+msgstr "Afficher « Réduire dans le tray »"
+
+msgid "Show the entry in the tray menu (it becomes \"Restore from tray\" when VSCodium is minimized to the tray)"
+msgstr "Affiche l’entrée dans le menu du tray (elle devient « Restaurer depuis le tray » quand VSCodium y est réduit)"
+
+msgid "VSCodium window minimize button"
+msgstr "Bouton minimiser de la fenêtre VSCodium"
+
+msgid "Behavior when a VSCodium window is minimized (title bar button or shortcut). The Close (X) button of the VSCodium window cannot be reassigned on Wayland: the application itself closes its window."
+msgstr "Comportement quand une fenêtre VSCodium est minimisée (bouton de sa barre de titre ou raccourci). Le bouton Fermer (croix) de la fenêtre VSCodium ne peut pas être réassigné sous Wayland : c’est l’application elle-même qui ferme sa fenêtre."
+
+msgid "Minimize (normal)"
+msgstr "Minimiser (normal)"
+
+msgid "Close window"
+msgstr "Fermer la fenêtre"
+
+msgid "When a VSCodium window is minimized"
+msgstr "Quand une fenêtre VSCodium est minimisée"
+
+msgid "Icon click"
+msgstr "Clic sur l’icône"
+
+msgid "Right click always opens the menu. Choose what left click on the tray icon does."
+msgstr "Le clic droit ouvre toujours le menu. Choisis ce que fait le clic gauche sur l’icône du tray."
+
+msgid "Single click: minimize / restore in tray"
+msgstr "Simple clic : réduire / restaurer dans le tray"
+
+msgid "Double click: minimize / restore (single click: menu)"
+msgstr "Double-clic : réduire / restaurer (simple clic : menu)"
+
+msgid "None (single click: menu)"
+msgstr "Aucun (simple clic : menu)"
+
+msgid "Left click on icon"
+msgstr "Clic gauche sur l’icône"
+
+msgid "Editor tabs"
+msgstr "Onglets éditeur"
+
+msgid "The \"VSCodium Tabs\" submenu of the tray menu lists open editor tabs (files, OpenChamber sessions…) and lets you choose which one to open. It requires the companion \"VSCodium Tray Bridge\" extension installed and enabled in VSCodium."
+msgstr "Le sous-menu « Onglets VSCodium » du menu du tray liste les onglets éditeur ouverts (fichiers, sessions OpenChamber…) et permet de choisir celui à ouvrir. Il nécessite l’extension compagnon « VSCodium Tray Bridge » installée et active dans VSCodium."

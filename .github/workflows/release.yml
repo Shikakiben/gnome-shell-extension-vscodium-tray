@@ -17,12 +17,15 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libglib2.0-bin zip unzip python3
+          sudo apt-get install -y --no-install-recommends libglib2.0-bin gettext zip unzip python3
 
       - name: Validate
         run: |
           set -e
           glib-compile-schemas --strict --dry-run schemas/
+          for po in po/*.po; do
+            msgfmt --check -o /dev/null "$po"
+          done
           python3 - <<'EOF'
           import json
           m = json.load(open('metadata.json'))
@@ -52,6 +55,13 @@ jobs:
           cp extension.js prefs.js metadata.json README.md LICENSE /tmp/pkg/
           cp -r icons schemas /tmp/pkg/
           rm -f /tmp/pkg/schemas/gschemas.compiled
+
+          DOMAIN=$(python3 -c "import json;print(json.load(open('metadata.json'))['gettext-domain'])")
+          for po in po/*.po; do
+            lang=$(basename "$po" .po)
+            mkdir -p "/tmp/pkg/locale/$lang/LC_MESSAGES"
+            msgfmt --check -o "/tmp/pkg/locale/$lang/LC_MESSAGES/$DOMAIN.mo" "$po"
+          done
 
           (cd /tmp/pkg && zip -r -q "$GITHUB_WORKSPACE/$ZIP" .)
           ls -l "$ZIP"
