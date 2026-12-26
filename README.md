@@ -2,6 +2,19 @@
 
 **English** | [Français](#francais)
 
+<details name="screenshots" open>
+  <summary><b>1/2 · Preferences</b></summary>
+
+  <img src="screenshots/preferences.png" alt="Preferences" width="690">
+
+</details>
+<details name="screenshots">
+  <summary><b>2/2 · Tray menu</b></summary>
+
+  <img src="screenshots/tray-menu.png" alt="Tray menu" width="608">
+
+</details>
+
 <a id="english"></a>
 ## English
 
@@ -13,10 +26,6 @@ watches the VSCodium windows (what GNOME sees of them) and drives them from
 the Shell. A small companion extension
 ([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) can be installed in
 VSCodium to expose the open editor tabs.
-
-![VSCodium Tray slideshow](screenshots/slideshow.gif)
-
-*Slideshow: preferences and tray menu.*
 
 ### Features
 
@@ -155,10 +164,6 @@ surveille les fenêtres VSCodium (ce que GNOME en voit) et les pilote depuis
 le Shell. Une petite extension compagnon
 ([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) peut être installée
 dans VSCodium pour exposer les onglets éditeur ouverts.
-
-![Diaporama VSCodium Tray](screenshots/slideshow.gif)
-
-*Diaporama : préférences et menu du tray.*
 
 ### Fonctionnalités
 
