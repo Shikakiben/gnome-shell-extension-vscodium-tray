@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.vscodium-tray" path="/org/gnome/shell/extensions/vscodium-tray/">
+    <key name="icon-size" type="i">
+      <range min="8" max="40"/>
+      <default>16</default>
+      <summary>VSCodium icon size</summary>
+      <description>Height in pixels of the VSCodium icon in the top bar (16 = default bar size).</description>
+    </key>
+    <key name="icon-color-enabled" type="b">
+      <default>false</default>
+      <summary>Use a custom icon color</summary>
+      <description>Use a fixed color for the VSCodium icon instead of the theme color.</description>
+    </key>
+    <key name="icon-color" type="s">
+      <default>'#ffffff'</default>
+      <summary>VSCodium icon color</summary>
+      <description>Color of the VSCodium icon in the top bar, used when icon-color-enabled is true (#rrggbb).</description>
+    </key>
+    <key name="show-tray-button" type="b">
+      <default>true</default>
+      <summary>Show "Minimize to tray" in the tray menu</summary>
+      <description>Show the "Minimize to tray" entry in the tray dropdown menu. Its action is always "minimize to tray".</description>
+    </key>
+    <key name="window-minimize-action" type="s">
+      <choices>
+        <choice value="minimize"/>
+        <choice value="tray"/>
+        <choice value="close"/>
+      </choices>
+      <default>'tray'</default>
+      <summary>Action when a VSCodium window is minimized</summary>
+      <description>What happens when a VSCodium window is minimized (title bar button, shortcut): minimize normally, minimize to tray, or close the window. The window close (X) button cannot be intercepted on Wayland.</description>
+    </key>
+    <key name="click-action" type="s">
+      <choices>
+        <choice value="single"/>
+        <choice value="double"/>
+        <choice value="none"/>
+      </choices>
+      <default>'single'</default>
+      <summary>Left click on the tray icon</summary>
+      <description>What the left click on the VSCodium tray icon does: "single" = toggle minimize to tray / restore, "double" = same on double-click (single click opens the menu), "none" = single click opens the menu. Right click always opens the menu.</description>
+    </key>
+  </schema>
+</schemalist>

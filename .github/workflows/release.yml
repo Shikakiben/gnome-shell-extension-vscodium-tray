@@ -1,0 +1,88 @@
+name: Build extension packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglib2.0-bin zip unzip python3
+
+      - name: Validate
+        run: |
+          set -e
+          glib-compile-schemas --strict --dry-run schemas/
+          python3 - <<'EOF'
+          import json
+          m = json.load(open('metadata.json'))
+          assert m['uuid'] == 'vscodium-tray@shikakiben.github.io', m['uuid']
+          assert m['settings-schema'] == 'org.gnome.shell.extensions.vscodium-tray', m['settings-schema']
+          assert '51' in m['shell-version'], m['shell-version']
+          print('metadata OK:', m['uuid'], m['shell-version'])
+          EOF
+          python3 - <<'EOF'
+          import json
+          p = json.load(open('vscodium-tray-bridge-vscode/package.json'))
+          assert p['name'] == 'vscodium-tray-bridge', p['name']
+          assert p['publisher'] == 'shikakiben', p['publisher']
+          print('bridge package OK:', p['name'], p['version'])
+          EOF
+
+      - name: Build GNOME extension package
+        id: pack
+        run: |
+          set -e
+          UUID=$(python3 -c "import json;print(json.load(open('metadata.json'))['uuid'])")
+          ZIP="$UUID.shell-extension.zip"
+          echo "uuid=$UUID" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          cp extension.js prefs.js metadata.json README.md LICENSE /tmp/pkg/
+          cp -r icons schemas /tmp/pkg/
+          rm -f /tmp/pkg/schemas/gschemas.compiled
+
+          (cd /tmp/pkg && zip -r -q "$GITHUB_WORKSPACE/$ZIP" .)
+          ls -l "$ZIP"
+          unzip -l "$ZIP"
+
+      - name: Build VSCodium bridge VSIX
+        id: bridge
+        run: |
+          set -e
+          python3 vscodium-tray-bridge-vscode/build_vsix.py
+          VSIX=$(ls vscodium-tray-bridge-vscode/vscodium-tray-bridge-*.vsix | head -1)
+          echo "vsix=$VSIX" >> "$GITHUB_OUTPUT"
+          ls -l "$VSIX"
+
+      - name: Upload GNOME extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.uuid }}
+          path: ${{ steps.pack.outputs.zip }}
+
+      - name: Upload VSCodium bridge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vscodium-tray-bridge
+          path: ${{ steps.bridge.outputs.vsix }}
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.pack.outputs.zip }}
+            ${{ steps.bridge.outputs.vsix }}
+          generate_release_notes: true
