@@ -1,4 +1,4 @@
-name: Build extension packages
+name: Build extension package
 
 on:
   push:
@@ -34,13 +34,6 @@ jobs:
           assert '51' in m['shell-version'], m['shell-version']
           print('metadata OK:', m['uuid'], m['shell-version'])
           EOF
-          python3 - <<'EOF'
-          import json
-          p = json.load(open('vscodium-tray-bridge-vscode/package.json'))
-          assert p['name'] == 'vscodium-tray-bridge', p['name']
-          assert p['publisher'] == 'shikakiben', p['publisher']
-          print('bridge package OK:', p['name'], p['version'])
-          EOF
 
       - name: Build GNOME extension package
         id: pack
@@ -67,32 +60,15 @@ jobs:
           ls -l "$ZIP"
           unzip -l "$ZIP"
 
-      - name: Build VSCodium bridge VSIX
-        id: bridge
-        run: |
-          set -e
-          python3 vscodium-tray-bridge-vscode/build_vsix.py
-          VSIX=$(ls vscodium-tray-bridge-vscode/vscodium-tray-bridge-*.vsix | head -1)
-          echo "vsix=$VSIX" >> "$GITHUB_OUTPUT"
-          ls -l "$VSIX"
-
-      - name: Upload GNOME extension artifact
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.pack.outputs.uuid }}
           path: ${{ steps.pack.outputs.zip }}
 
-      - name: Upload VSCodium bridge artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: vscodium-tray-bridge
-          path: ${{ steps.bridge.outputs.vsix }}
-
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            ${{ steps.pack.outputs.zip }}
-            ${{ steps.bridge.outputs.vsix }}
+          files: ${{ steps.pack.outputs.zip }}
           generate_release_notes: true

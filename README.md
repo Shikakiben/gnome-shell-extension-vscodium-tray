@@ -23,9 +23,7 @@ the top bar, next to the AppIndicator icons.
 
 VSCodium is an Electron app with no tray icon of its own; this extension
 watches the VSCodium windows (what GNOME sees of them) and drives them from
-the Shell. A small companion extension
-([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) can be installed in
-VSCodium to expose the open editor tabs.
+the Shell.
 
 ### Features
 
@@ -33,9 +31,6 @@ VSCodium to expose the open editor tabs.
   only while a VSCodium window exists.
 - Tray menu:
   - window list (click = activate / un-minimize);
-  - **VSCodium Tabs** submenu: open editor tabs per window (files, sessions
-    OpenChamber, …), click to focus the tab and its window (needs the
-    companion bridge);
   - **Minimize to tray** (same entry becomes **Restore from tray** when all
     VSCodium windows are in the tray) — can be shown or hidden;
   - **New window**;
@@ -56,9 +51,6 @@ VSCodium to expose the open editor tabs.
 ### Requirements
 
 - GNOME Shell 51 on Wayland.
-- The companion extension
-  [VSCodium Tray Bridge](vscodium-tray-bridge-vscode/) installed and enabled
-  in VSCodium for the **VSCodium Tabs** submenu (the rest works without it).
 
 ### Installation
 
@@ -89,34 +81,6 @@ gnome-extensions enable vscodium-tray@shikakiben.github.io
 
 GNOME only loads extension code at login: after every update, log out and
 back in.
-
-#### Companion extension (VSCodium Tabs submenu)
-
-Download `vscodium-tray-bridge-<version>.vsix` from the latest release, then:
-
-```bash
-codium --install-extension vscodium-tray-bridge-0.1.0.vsix
-```
-
-Or from a clone:
-
-```bash
-python3 vscodium-tray-bridge-vscode/build_vsix.py
-codium --install-extension vscodium-tray-bridge-vscode/vscodium-tray-bridge-0.1.0.vsix
-```
-
-Reload VSCodium windows after installing. Uninstall:
-`codium --uninstall-extension shikakiben.vscodium-tray-bridge`.
-
-### How the tabs submenu works
-
-The VSCodium extension runs in each window's extension host and writes the
-open editor tabs (`vscode.window.tabGroups.all`) to
-`$XDG_RUNTIME_DIR/vscodium-tray-bridge/state-<pid>.json`; the GNOME
-extension reads them and, on click, writes a `cmd-<pid>-*.json` request in
-the same directory to focus the chosen tab (`showTextDocument`,
-`vscode.openWith`, fallback `workbench.action.openEditorAtIndex` for webview
-tabs such as OpenChamber sessions). No network, no daemon.
 
 ### Translations
 
@@ -161,9 +125,7 @@ VSCodium** dans la barre du haut, à côté des icônes AppIndicator.
 
 VSCodium est une application Electron sans icône de tray ; l'extension
 surveille les fenêtres VSCodium (ce que GNOME en voit) et les pilote depuis
-le Shell. Une petite extension compagnon
-([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) peut être installée
-dans VSCodium pour exposer les onglets éditeur ouverts.
+le Shell.
 
 ### Fonctionnalités
 
@@ -172,9 +134,6 @@ dans VSCodium pour exposer les onglets éditeur ouverts.
   existe.
 - Menu du tray :
   - liste des fenêtres (clic = activer / dé-minimiser) ;
-  - sous-menu **Onglets VSCodium** : onglets éditeur ouverts par fenêtre
-    (fichiers, sessions OpenChamber, …), clic pour ouvrir l'onglet et sa
-    fenêtre (nécessite l'extension compagnon) ;
   - **Réduire dans le tray** (la même entrée devient **Restaurer depuis le
     tray** quand toutes les fenêtres VSCodium y sont) — affichable ou non ;
   - **Nouvelle fenêtre** ;
@@ -197,10 +156,6 @@ dans VSCodium pour exposer les onglets éditeur ouverts.
 ### Besoins
 
 - GNOME Shell 51 sous Wayland.
-- L'extension compagnon
-  [VSCodium Tray Bridge](vscodium-tray-bridge-vscode/) installée et activée
-  dans VSCodium pour le sous-menu **Onglets VSCodium** (le reste fonctionne
-  sans).
 
 ### Installation
 
@@ -231,35 +186,6 @@ gnome-extensions enable vscodium-tray@shikakiben.github.io
 
 GNOME ne charge le code des extensions qu'à la connexion : après chaque mise
 à jour, se déconnecter et se reconnecter.
-
-#### Extension compagnon (sous-menu Onglets VSCodium)
-
-Télécharger `vscodium-tray-bridge-<version>.vsix` depuis la dernière release,
-puis :
-
-```bash
-codium --install-extension vscodium-tray-bridge-0.1.0.vsix
-```
-
-Ou depuis un clone :
-
-```bash
-python3 vscodium-tray-bridge-vscode/build_vsix.py
-codium --install-extension vscodium-tray-bridge-vscode/vscodium-tray-bridge-0.1.0.vsix
-```
-
-Recharger les fenêtres VSCodium après l'installation. Désinstallation :
-`codium --uninstall-extension shikakiben.vscodium-tray-bridge`.
-
-### Fonctionnement du sous-menu Onglets
-
-L'extension VSCodium tourne dans l'hôte d'extension de chaque fenêtre et
-écrit les onglets éditeur ouverts (`vscode.window.tabGroups.all`) dans
-`$XDG_RUNTIME_DIR/vscodium-tray-bridge/state-<pid>.json` ; l'extension GNOME
-les lit et, au clic, écrit une demande `cmd-<pid>-*.json` dans le même
-dossier pour focus l'onglet choisi (`showTextDocument`, `vscode.openWith`,
-repli `workbench.action.openEditorAtIndex` pour les onglets webview comme les
-sessions OpenChamber). Aucun réseau, aucun démon.
 
 ### Traductions
 

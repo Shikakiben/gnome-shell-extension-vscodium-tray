@@ -1,7 +1,7 @@
 {
   "uuid": "vscodium-tray@shikakiben.github.io",
   "name": "VSCodium Tray",
-  "description": "Top-bar tray icon for VSCodium (next to the other AppIndicator icons): window list, editor tabs picker (with the VSCodium Tray Bridge companion extension), minimize to tray (window hidden from overview/dash/Alt-Tab, app stays alive; menu entry can be shown or hidden), new window, settings, close VSCodium. Icon size and color configurable; window minimize button action configurable. The icon is only shown while a VSCodium window is open.",
+  "description": "Top-bar tray icon for VSCodium (next to the other AppIndicator icons): window list, minimize to tray (window hidden from overview/dash/Alt-Tab, app stays alive; menu entry can be shown or hidden), new window, settings, close VSCodium. Icon size and color configurable; window minimize button action and click action configurable. The icon is only shown while a VSCodium window is open.",
   "shell-version": [
     "51"
   ],

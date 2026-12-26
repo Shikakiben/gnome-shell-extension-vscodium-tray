@@ -17,9 +17,8 @@
  *
  * Tray icon in the center box (next to the AppIndicator icons), visible only
  * while at least one normal VSCodium window exists.
- * - Menu: window list (click = activate), "Onglets VSCodium" submenu (editor
- *   tabs, via the companion VSCodium extension "VSCodium Tray Bridge"),
- *   "Réduire dans le tray" (fixed action, can be hidden with show-tray-button;
+ * - Menu: window list (click = activate), "Réduire dans le tray" (fixed
+ *   action, can be hidden with show-tray-button;
  *   becomes "Restaurer depuis le tray" when all windows are in the tray),
  *   "Nouvelle fenêtre", "Paramètres…", "Fermer VSCodium" (always closes).
  * - Minimizing a window (title bar button, shortcut, menu) follows the
@@ -33,11 +32,6 @@
  * - Settings (org.gnome.shell.extensions.vscodium-tray): icon-size,
  *   icon-color-enabled, icon-color, show-tray-button, window-minimize-action,
  *   click-action.
- * - Companion bridge protocol (VSCodium extension, no daemon):
- *   $XDG_RUNTIME_DIR/vscodium-tray-bridge/state-<extPid>.json (written by the
- *   VSCodium extension, read here on menu build) and
- *   cmd-<extPid>-<nonce>.json (written here, consumed by the right window's
- *   extension host).
  */
 
 import Clutter from 'gi://Clutter';
@@ -53,7 +47,6 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const ROLE = 'vscodium-tray';
 const MAX_TITLE_LENGTH = 72;
-const BRIDGE_DIR_NAME = 'vscodium-tray-bridge';
 const DOUBLE_CLICK_MS = 400;
 const DOUBLE_CLICK_MAX_DIST = 8;
 
@@ -74,12 +67,6 @@ function vscodiumExecutable() {
     if (GLib.file_test(local, GLib.FileTest.IS_EXECUTABLE))
         return local;
     return GLib.find_program_in_path('codium');
-}
-
-function normalizeForMatch(text) {
-    return String(text ?? '').toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '');
 }
 
 function shorten(text, maxLength) {
@@ -621,8 +608,6 @@ export default class VscodiumTrayExtension extends Extension {
             menu.addMenuItem(item);
         }
 
-        this._addTabsSubmenu(menu, wins);
-
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const newWindow = new PopupMenu.PopupImageMenuItem(
@@ -669,193 +654,6 @@ export default class VscodiumTrayExtension extends Extension {
             this._applyAction('close');
         });
         menu.addMenuItem(quit);
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Onglets éditeur (extension compagnon VSCodium Tray Bridge)          */
-    /* ------------------------------------------------------------------ */
-
-    _bridgeDir() {
-        return GLib.build_filenamev([GLib.get_user_runtime_dir(), BRIDGE_DIR_NAME]);
-    }
-
-    _readBridgeStates() {
-        const dir = Gio.File.new_for_path(this._bridgeDir());
-        const states = [];
-        let enumerator;
-        try {
-            enumerator = dir.enumerate_children('standard::name,standard::type',
-                Gio.FileQueryInfoFlags.NONE, null);
-        } catch (_e) {
-            return states;
-        }
-        try {
-            let info;
-            while ((info = enumerator.next_file(null)) !== null) {
-                const name = info.get_name();
-                if (!name.startsWith('state-') || !name.endsWith('.json'))
-                    continue;
-                try {
-                    const [ok, contents] = dir.get_child(name).load_contents(null);
-                    if (!ok)
-                        continue;
-                    const data = JSON.parse(new TextDecoder().decode(contents));
-                    if (!data || !Array.isArray(data.tabs))
-                        continue;
-                    if (data.extPid && !GLib.file_test(`/proc/${data.extPid}`, GLib.FileTest.EXISTS))
-                        continue;
-                    states.push(data);
-                } catch (_e) {
-                    // fichier en cours d'écriture ou invalide : ignoré
-                }
-            }
-        } catch (_e) {
-            // ignore
-        } finally {
-            try {
-                enumerator.close(null);
-            } catch (_e) {
-                // ignore
-            }
-        }
-        return states;
-    }
-
-    _matchBridgeStates(wins, states) {
-        const winList = [...wins];
-        const entries = [];
-        if (!states.length || !winList.length)
-            return entries;
-        if (states.length === 1 && winList.length === 1)
-            return [{ state: states[0], win: winList[0] }];
-
-        const pairs = [];
-        for (const state of states) {
-            const wsNorm = normalizeForMatch(state.workspace);
-            const folderNorms = (state.folders ?? [])
-                .map(f => normalizeForMatch(f.name)).filter(Boolean);
-            const activeLabels = (state.tabs ?? []).filter(t => t.active)
-                .map(t => normalizeForMatch(t.label)).filter(s => s.length > 2);
-            const allLabels = (state.tabs ?? [])
-                .map(t => normalizeForMatch(t.label)).filter(s => s.length > 2);
-            for (const win of winList) {
-                const titleNorm = normalizeForMatch(win.get_title());
-                let score = 0;
-                if (wsNorm.length > 2 && titleNorm.includes(wsNorm))
-                    score += 5;
-                for (const folder of folderNorms) {
-                    if (folder.length > 2 && titleNorm.includes(folder))
-                        score += 3;
-                }
-                for (const label of activeLabels) {
-                    if (titleNorm.includes(label))
-                        score += 4;
-                }
-                for (const label of allLabels) {
-                    if (titleNorm.includes(label))
-                        score += 1;
-                }
-                if (score > 0)
-                    pairs.push({ state, win, score });
-            }
-        }
-        pairs.sort((a, b) => b.score - a.score);
-        const usedStates = new Set();
-        const usedWins = new Set();
-        for (const pair of pairs) {
-            if (usedStates.has(pair.state) || usedWins.has(pair.win))
-                continue;
-            usedStates.add(pair.state);
-            usedWins.add(pair.win);
-            entries.push({ state: pair.state, win: pair.win });
-        }
-        const remainingStates = states.filter(s => !usedStates.has(s));
-        const remainingWins = winList.filter(w => !usedWins.has(w));
-        if (remainingStates.length === 1 && remainingWins.length === 1)
-            entries.push({ state: remainingStates[0], win: remainingWins[0] });
-        else
-            for (const state of remainingStates)
-                entries.push({ state, win: null });
-        return entries;
-    }
-
-    _sendBridgeCommand(extPid, payload) {
-        if (!extPid)
-            return;
-        try {
-            const nonce = `${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-            const dir = this._bridgeDir();
-            const finalPath = GLib.build_filenamev([dir, `cmd-${extPid}-${nonce}.json`]);
-            const tmpPath = `${finalPath}.tmp`;
-            if (!GLib.file_set_contents(tmpPath, JSON.stringify({ ...payload, nonce })))
-                throw new Error('écriture de la commande impossible');
-            Gio.File.new_for_path(tmpPath).move(Gio.File.new_for_path(finalPath),
-                Gio.FileCopyFlags.OVERWRITE, null, null);
-        } catch (e) {
-            logError(e, 'vscodium-tray: commande vers VSCodium impossible');
-        }
-    }
-
-    _fillTabsSubmenu(submenu, entry) {
-        for (const tab of entry.state.tabs ?? []) {
-            let label = `${tab.dirty ? '● ' : ''}${tab.label || _('Tab')}`;
-            label = shorten(label, MAX_TITLE_LENGTH);
-            const item = new PopupMenu.PopupImageMenuItem(label, 'text-x-generic-symbolic');
-            if (tab.active)
-                item.setOrnament(PopupMenu.Ornament.CHECK);
-            item.connect('activate', () => {
-                this._button?.menu.close();
-                if (entry.win)
-                    this._activateWindow(entry.win);
-                this._sendBridgeCommand(entry.state.extPid, {
-                    type: 'focus-tab',
-                    group: tab.group,
-                    viewColumn: tab.viewColumn,
-                    index: tab.index,
-                    label: tab.label,
-                    uri: tab.uri ?? null,
-                    viewType: tab.viewType ?? null,
-                });
-            });
-            submenu.addMenuItem(item);
-        }
-    }
-
-    _addTabsSubmenu(menu, wins) {
-        const states = this._readBridgeStates();
-        if (!states.length)
-            return;
-        const entries = this._matchBridgeStates(wins, states)
-            .filter(e => (e.state.tabs?.length ?? 0) > 0);
-        if (!entries.length)
-            return;
-
-        const root = new PopupMenu.PopupSubMenuMenuItem(_('VSCodium Tabs'), true);
-        if (root.icon)
-            root.icon.icon_name = 'text-x-generic-symbolic';
-
-        if (entries.length === 1) {
-            this._fillTabsSubmenu(root.menu, entries[0]);
-        } else {
-            /* Pas de sous-menu imbriqué (non fiable dans GNOME Shell) :
-             * en-tête de fenêtre désactivé + onglets à plat dans le même menu. */
-            entries.forEach((entry, idx) => {
-                const winIndex = entry.win ? wins.indexOf(entry.win) : -1;
-                const winTitle = entry.win
-                    ? (entry.win.get_title() || 'VSCodium')
-                    : (entry.state.workspace || 'VSCodium');
-                const headerText = shorten(
-                    `${winIndex >= 0 ? _('Window %d — ').format(winIndex + 1) : ''}${winTitle}`,
-                    MAX_TITLE_LENGTH);
-                if (idx > 0)
-                    root.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-                const header = new PopupMenu.PopupMenuItem(headerText);
-                header.setSensitive(false);
-                root.menu.addMenuItem(header);
-                this._fillTabsSubmenu(root.menu, entry);
-            });
-        }
-        menu.addMenuItem(root);
     }
 
     _activateWindow(win) {

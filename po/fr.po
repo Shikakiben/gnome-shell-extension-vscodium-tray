@@ -32,15 +32,6 @@ msgstr "Réduire dans le tray"
 msgid "Close VSCodium"
 msgstr "Fermer VSCodium"
 
-msgid "Tab"
-msgstr "Onglet"
-
-msgid "VSCodium Tabs"
-msgstr "Onglets VSCodium"
-
-msgid "Window %d — "
-msgstr "Fenêtre %d — "
-
 msgid "General"
 msgstr "Général"
 
@@ -112,9 +103,3 @@ msgstr "Aucun (simple clic : menu)"
 
 msgid "Left click on icon"
 msgstr "Clic gauche sur l’icône"
-
-msgid "Editor tabs"
-msgstr "Onglets éditeur"
-
-msgid "The \"VSCodium Tabs\" submenu of the tray menu lists open editor tabs (files, OpenChamber sessions…) and lets you choose which one to open. It requires the companion \"VSCodium Tray Bridge\" extension installed and enabled in VSCodium."
-msgstr "Le sous-menu « Onglets VSCodium » du menu du tray liste les onglets éditeur ouverts (fichiers, sessions OpenChamber…) et permet de choisir celui à ouvrir. Il nécessite l’extension compagnon « VSCodium Tray Bridge » installée et active dans VSCodium."

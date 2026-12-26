@@ -161,11 +161,5 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
                 settings.set_string('click-action', choice.id);
         });
         clickGroup.add(clickRow);
-
-        const tabsGroup = new Adw.PreferencesGroup({
-            title: _('Editor tabs'),
-            description: _('The "VSCodium Tabs" submenu of the tray menu lists open editor tabs (files, OpenChamber sessions…) and lets you choose which one to open. It requires the companion "VSCodium Tray Bridge" extension installed and enabled in VSCodium.'),
-        });
-        page.add(tabsGroup);
     }
 }
