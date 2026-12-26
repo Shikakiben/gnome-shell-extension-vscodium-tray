@@ -14,6 +14,10 @@ the Shell. A small companion extension
 ([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) can be installed in
 VSCodium to expose the open editor tabs.
 
+![VSCodium Tray slideshow](screenshots/slideshow.gif)
+
+*Slideshow: preferences and tray menu.*
+
 ### Features
 
 - Top bar icon (same box and compact style as the AppIndicator icons), shown
@@ -151,6 +155,10 @@ surveille les fenêtres VSCodium (ce que GNOME en voit) et les pilote depuis
 le Shell. Une petite extension compagnon
 ([VSCodium Tray Bridge](vscodium-tray-bridge-vscode/)) peut être installée
 dans VSCodium pour exposer les onglets éditeur ouverts.
+
+![Diaporama VSCodium Tray](screenshots/slideshow.gif)
+
+*Diaporama : préférences et menu du tray.*
 
 ### Fonctionnalités
 
