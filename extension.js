@@ -29,9 +29,10 @@
  * - Clicks on the tray icon: right click always opens the menu; left click
  *   follows click-action (single = toggle minimize-to-tray/restore,
  *   double = same on double click while single opens the menu, none = menu).
- * - Settings (org.gnome.shell.extensions.vscodium-tray): icon-size,
- *   icon-color-enabled, icon-color, show-tray-button, window-minimize-action,
- *   click-action.
+ * - Settings (org.gnome.shell.extensions.vscodium-tray): icon-size, icon-style
+ *   (colored = original colored VSCodium icon, symbolic = monochrome icon in
+ *   the theme color, custom = monochrome icon in icon-color), icon-color,
+ *   show-tray-button, window-minimize-action, click-action.
  */
 
 import Clutter from 'gi://Clutter';
@@ -86,8 +87,7 @@ export default class VscodiumTrayExtension extends Extension {
         this._box = new St.BoxLayout({ style_class: 'panel-status-indicators-box' });
         this._button.add_child(this._box);
         this._icon = new St.Icon({
-            gicon: Gio.FileIcon.new(Gio.File.new_for_path(
-                GLib.build_filenamev([this.path, 'icons', 'vscodium-symbolic.svg']))),
+            gicon: this._iconGicon(),
             style_class: 'system-status-icon',
         });
         this._box.add_child(this._icon);
@@ -132,7 +132,10 @@ export default class VscodiumTrayExtension extends Extension {
 
         this._settingsIds = [
             this._settings.connect('changed::icon-size', () => this._applyIconStyle()),
-            this._settings.connect('changed::icon-color-enabled', () => this._applyIconStyle()),
+            this._settings.connect('changed::icon-style', () => {
+                this._applyIconStyle();
+                this._rebuildMenu();
+            }),
             this._settings.connect('changed::icon-color', () => this._applyIconStyle()),
             this._settings.connect('changed::show-tray-button', () => this._rebuildMenu()),
         ];
@@ -327,10 +330,28 @@ export default class VscodiumTrayExtension extends Extension {
         return Main.panel._centerBox;
     }
 
+    /* Vrai seulement pour une icône de l'extension AppIndicator (jamais pour le
+     * bouton d'une autre extension). Sans ce filtre, deux extensions qui se
+     * replacent dans la même boîte se renvoient indéfiniment `child-added`
+     * (boucle de callbacks idle à 100 % CPU, session figée). */
+    _isAppIndicatorActor(child) {
+        if (!child)
+            return false;
+        for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
+            if (!role.startsWith('appindicator-') || !indicator)
+                continue;
+            if (indicator === child || indicator.container === child)
+                return true;
+        }
+        return false;
+    }
+
     /* Place le bouton dans la même boîte que les icônes AppIndicator et juste
      * après la première d'entre elles (sinon après dateMenu / en tête), pour
      * qu'il fasse partie du même groupe et le reste quand des icônes
-     * AppIndicator apparaissent ou quand tray-pos change. */
+     * AppIndicator apparaissent ou quand tray-pos change.
+     * Ne retire/réinsère que si la position change (aucun `child-added` émis
+     * inutilement). */
     _placeInTrayBox() {
         if (!this._button || !this._button.container || this._placing)
             return;
@@ -351,6 +372,8 @@ export default class VscodiumTrayExtension extends Extension {
                 if (child === this._button?.container || this._placing)
                     return;
                 GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                    if (!this._button || !this._isAppIndicatorActor(child))
+                        return GLib.SOURCE_REMOVE;
                     this._placeInTrayBox();
                     return GLib.SOURCE_REMOVE;
                 });
@@ -360,10 +383,6 @@ export default class VscodiumTrayExtension extends Extension {
         const container = this._button.container;
         this._placing = true;
         try {
-            const parent = container.get_parent();
-            if (parent)
-                parent.remove_child(container);
-
             const children = box.get_children();
             let firstAppIndicatorIdx = -1;
             for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
@@ -376,7 +395,16 @@ export default class VscodiumTrayExtension extends Extension {
                 if (idx >= 0 && (firstAppIndicatorIdx < 0 || idx < firstAppIndicatorIdx))
                     firstAppIndicatorIdx = idx;
             }
+            const currentIdx = children.indexOf(container);
             let index = firstAppIndicatorIdx >= 0 ? firstAppIndicatorIdx + 1 : 1;
+            if (currentIdx === index)
+                return; // déjà à la bonne place
+
+            const parent = container.get_parent();
+            if (parent)
+                parent.remove_child(container);
+            if (currentIdx >= 0 && currentIdx < index)
+                index -= 1;
             index = Math.min(index, box.get_n_children());
             box.insert_child_at_index(container, index);
         } finally {
@@ -384,16 +412,25 @@ export default class VscodiumTrayExtension extends Extension {
         }
     }
 
+    _iconGicon() {
+        const style = this._settings?.get_string('icon-style') ?? 'colored';
+        const file = style === 'colored' ? 'vscodium.svg' : 'vscodium-symbolic.svg';
+        return Gio.FileIcon.new(Gio.File.new_for_path(
+            GLib.build_filenamev([this.path, 'icons', file])));
+    }
+
     _applyIconStyle() {
         if (!this._icon || !this._settings)
             return;
+        const style = this._settings.get_string('icon-style');
+        this._icon.gicon = this._iconGicon();
         const size = this._settings.get_int('icon-size');
         this._icon.icon_size = size > 0 ? size : -1;
         /* padding/margin 0 : même espacement compact que les icônes AppIndicator. */
-        const style = ['padding: 0;', 'margin: 0;'];
-        if (this._settings.get_boolean('icon-color-enabled'))
-            style.push(`color: ${this._settings.get_string('icon-color')};`);
-        this._icon.style = style.join(' ');
+        const css = ['padding: 0;', 'margin: 0;'];
+        if (style === 'custom')
+            css.push(`color: ${this._settings.get_string('icon-color')};`);
+        this._icon.style = css.join(' ');
     }
 
     /* Une fenêtre créée après l'enable n'a pas encore de wm_class/title au
@@ -591,8 +628,7 @@ export default class VscodiumTrayExtension extends Extension {
             return;
         }
 
-        const icon = Gio.FileIcon.new(Gio.File.new_for_path(
-            GLib.build_filenamev([this.path, 'icons', 'vscodium-symbolic.svg'])));
+        const icon = this._iconGicon();
 
         for (const win of wins) {
             let title = win.get_title() || 'VSCodium';

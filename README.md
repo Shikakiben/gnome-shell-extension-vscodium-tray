@@ -44,8 +44,9 @@ the Shell.
 - Left click on the icon: configurable (single click = toggle
   minimize-to-tray / restore, double click = same while single click opens
   the menu, none = menu). Right click always opens the menu.
-- Preferences: icon size, icon color (custom or theme), show/hide the
-  minimize-to-tray entry, window minimize action, click action.
+- Preferences: icon size and icon style (original colored VSCodium icon,
+  symbolic icon in the theme color, or symbolic icon with a custom color),
+  show/hide the minimize-to-tray entry, window minimize action, click action.
 - No background process, no `.desktop` or AppImage modification.
 
 ### Requirements
@@ -106,7 +107,9 @@ rm -rf ~/.local/share/gnome-shell/extensions/vscodium-tray@shikakiben.github.io
 
 ### Credits
 
-- VSCodium logo path from the official VSCodium icon, used as a symbolic SVG.
+- Official colored VSCodium logo (`icons/vscodium.svg`, from the VSCodium
+  AppImage); symbolic variant (`icons/vscodium-symbolic.svg`) from the
+  official VSCodium icon path.
 - GNOME Shell panel API (`PanelMenu.Button`, `PopupMenu`).
 
 ### License
@@ -147,9 +150,10 @@ le Shell.
 - Clic gauche sur l'icône : configurable (simple clic = basculer
   réduire/restaurer dans le tray, double-clic = idem avec simple clic = menu,
   aucun = menu). Le clic droit ouvre toujours le menu.
-- Préférences : taille de l'icône, couleur de l'icône (personnalisée ou
-  thème), afficher/masquer l'entrée réduire dans le tray, action du bouton
-  minimiser, action du clic.
+- Préférences : taille de l'icône et style d'icône (icône VSCodium d'origine
+  avec ses couleurs, icône symbolique couleur du thème, ou icône symbolique
+  avec couleur personnalisée), afficher/masquer l'entrée réduire dans le
+  tray, action du bouton minimiser, action du clic.
 - Aucun processus en arrière-plan, aucune modification du `.desktop` ni de
   l'AppImage.
 

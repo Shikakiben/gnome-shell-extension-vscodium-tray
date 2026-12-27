@@ -42,7 +42,7 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
 
         const group = new Adw.PreferencesGroup({
             title: _('Top bar icon'),
-            description: _('VSCodium icon size and color. Changes apply immediately.'),
+            description: _('VSCodium icon size and style. Changes apply immediately.'),
         });
         page.add(group);
 
@@ -63,13 +63,26 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         });
         group.add(sizeRow);
 
-        const colorSwitch = new Adw.SwitchRow({
-            title: _('Custom color'),
-            subtitle: _('Use a fixed color instead of the theme color'),
+        const styleChoices = [
+            { id: 'colored', label: _('Original icon') },
+            { id: 'symbolic', label: _('Symbolic (theme)') },
+            { id: 'custom', label: _('Symbolic (custom)') },
+        ];
+        const styleModel = new Gtk.StringList();
+        for (const s of styleChoices)
+            styleModel.append(s.label);
+        const styleRow = new Adw.ComboRow({
+            title: _('Icon style'),
+            model: styleModel,
         });
-        settings.bind('icon-color-enabled', colorSwitch, 'active',
-            Gio.SettingsBindFlags.DEFAULT);
-        group.add(colorSwitch);
+        styleRow.set_selected(Math.max(0, styleChoices.findIndex(
+            s => s.id === settings.get_string('icon-style'))));
+        styleRow.connect('notify::selected', () => {
+            const choice = styleChoices[styleRow.get_selected()];
+            if (choice)
+                settings.set_string('icon-style', choice.id);
+        });
+        group.add(styleRow);
 
         const rgba = new Gdk.RGBA();
         if (!rgba.parse(settings.get_string('icon-color')))
@@ -84,15 +97,18 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         });
 
         const colorRow = new Adw.ActionRow({
-            title: _('Icon color'),
-            subtitle: _('Used when "Custom color" is enabled'),
+            title: _('Custom color'),
+            subtitle: _('Used when the icon style is "Symbolic (custom)"'),
         });
         colorRow.add_suffix(colorButton);
         colorRow.set_activatable_widget(colorButton);
         group.add(colorRow);
 
-        settings.bind('icon-color-enabled', colorRow, 'sensitive',
-            Gio.SettingsBindFlags.GET);
+        const updateColorSensitive = () => {
+            colorRow.set_sensitive(settings.get_string('icon-style') === 'custom');
+        };
+        settings.connect('changed::icon-style', updateColorSensitive);
+        updateColorSensitive();
 
         const menuGroup = new Adw.PreferencesGroup({
             title: _('Tray menu'),
@@ -142,9 +158,9 @@ export default class VscodiumTrayPrefs extends ExtensionPreferences {
         page.add(clickGroup);
 
         const clickChoices = [
-            { id: 'single', label: _('Single click: minimize / restore in tray') },
-            { id: 'double', label: _('Double click: minimize / restore (single click: menu)') },
-            { id: 'none', label: _('None (single click: menu)') },
+            { id: 'single', label: _('Single click: tray') },
+            { id: 'double', label: _('Double click: tray') },
+            { id: 'none', label: _('None (menu)') },
         ];
         const clickModel = new Gtk.StringList();
         for (const c of clickChoices)

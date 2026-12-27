@@ -38,8 +38,8 @@ msgstr "Général"
 msgid "Top bar icon"
 msgstr "Icône dans la barre du haut"
 
-msgid "VSCodium icon size and color. Changes apply immediately."
-msgstr "Taille et couleur de l’icône VSCodium. Les changements s’appliquent immédiatement."
+msgid "VSCodium icon size and style. Changes apply immediately."
+msgstr "Taille et style de l’icône VSCodium. Les changements s’appliquent immédiatement."
 
 msgid "Icon size"
 msgstr "Taille de l’icône"
@@ -47,17 +47,23 @@ msgstr "Taille de l’icône"
 msgid "Height in pixels (16 = default bar size)"
 msgstr "Hauteur en pixels (16 = taille par défaut de la barre)"
 
+msgid "Icon style"
+msgstr "Style de l’icône"
+
+msgid "Original icon"
+msgstr "Icône d’origine colorée"
+
+msgid "Symbolic (theme)"
+msgstr "Symbolique (couleur du thème)"
+
+msgid "Symbolic (custom)"
+msgstr "Symbolique (couleur perso.)"
+
 msgid "Custom color"
 msgstr "Couleur personnalisée"
 
-msgid "Use a fixed color instead of the theme color"
-msgstr "Utiliser une couleur fixe au lieu de la couleur du thème"
-
-msgid "Icon color"
-msgstr "Couleur de l’icône"
-
-msgid "Used when \"Custom color\" is enabled"
-msgstr "Utilisée quand « Couleur personnalisée » est activée"
+msgid "Used when the icon style is \"Symbolic (custom)\""
+msgstr "Utilisée quand le style d’icône est « Symbolique (couleur perso.) »"
 
 msgid "Tray menu"
 msgstr "Menu du tray"
@@ -92,14 +98,14 @@ msgstr "Clic sur l’icône"
 msgid "Right click always opens the menu. Choose what left click on the tray icon does."
 msgstr "Le clic droit ouvre toujours le menu. Choisis ce que fait le clic gauche sur l’icône du tray."
 
-msgid "Single click: minimize / restore in tray"
-msgstr "Simple clic : réduire / restaurer dans le tray"
+msgid "Single click: tray"
+msgstr "Simple clic : tray"
 
-msgid "Double click: minimize / restore (single click: menu)"
-msgstr "Double-clic : réduire / restaurer (simple clic : menu)"
+msgid "Double click: tray"
+msgstr "Double-clic : tray"
 
-msgid "None (single click: menu)"
-msgstr "Aucun (simple clic : menu)"
+msgid "None (menu)"
+msgstr "Aucun (menu)"
 
 msgid "Left click on icon"
 msgstr "Clic gauche sur l’icône"

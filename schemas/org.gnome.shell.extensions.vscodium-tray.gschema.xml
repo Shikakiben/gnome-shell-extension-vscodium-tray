@@ -7,15 +7,20 @@
       <summary>VSCodium icon size</summary>
       <description>Height in pixels of the VSCodium icon in the top bar (16 = default bar size).</description>
     </key>
-    <key name="icon-color-enabled" type="b">
-      <default>false</default>
-      <summary>Use a custom icon color</summary>
-      <description>Use a fixed color for the VSCodium icon instead of the theme color.</description>
+    <key name="icon-style" type="s">
+      <choices>
+        <choice value="colored"/>
+        <choice value="symbolic"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'colored'</default>
+      <summary>VSCodium icon style</summary>
+      <description>Which icon to show in the top bar: "colored" = original VSCodium icon with its colors, "symbolic" = monochrome icon in the theme color, "custom" = monochrome icon in icon-color.</description>
     </key>
     <key name="icon-color" type="s">
       <default>'#ffffff'</default>
-      <summary>VSCodium icon color</summary>
-      <description>Color of the VSCodium icon in the top bar, used when icon-color-enabled is true (#rrggbb).</description>
+      <summary>VSCodium custom icon color</summary>
+      <description>Color of the monochrome VSCodium icon when icon-style is "custom" (#rrggbb).</description>
     </key>
     <key name="show-tray-button" type="b">
       <default>true</default>
